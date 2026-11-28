@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · PEP Brands PO Portal{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Purchase Orders</h1>
+      <p class="text-sm text-slate-600">
+        {% if user.is_creator and user.is_approver %}
+          Manage your own POs and review team POs awaiting approval.
+        {% elif user.is_approver %}
+          Review submitted POs across all Operations executives.
+        {% else %}
+          Upload digital PO PDFs or enter POs manually for Finance approval.
+        {% endif %}
+      </p>
+    </div>
+    {% if user.is_approver and pending_count > 0 %}
+    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium">
+      <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+      {{ pending_count }} PO{{ 's' if pending_count != 1 else '' }} waiting for your decision
+    </div>
+    {% endif %}
+  </div>
+
+  {% if error_message %}
+  <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 flex items-start justify-between gap-3">
+    <div>
+      <div class="font-semibold">Action blocked</div>
+      <div class="mt-0.5">{{ error_message }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if success_message %}
+  <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if user.is_creator %}
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">Upload a Purchase Order PDF</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Digital PDFs (max 5 MB) are parsed automatically for header fields, line items, math checks, and duplicates.
+          Scans or garbled PDFs open an empty manual form.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <form method="post" action="/upload" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+          <input
+            type="file"
+            name="file"
+            accept="application/pdf,.pdf"
+            required
+            class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-900 hover:file:bg-amber-100"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg bg-amber-900 hover:bg-amber-800 text-white text-sm font-medium transition"
+          >
+            Upload &amp; Extract
+          </button>
+        </form>
+        <form method="post" action="/pos/new">
+          <button
+            type="submit"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition"
+          >
+            + Manual PO
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Status Filters -->
+  <div class="flex flex-wrap items-center gap-2">
+    {% for st in ["ALL", "DRAFT", "SUBMITTED", "APPROVED", "REJECTED"] %}
+    {% set active = (status_filter == st) %}
+    <a
+      href="{% if st == 'ALL' %}/{% else %}/?status_filter={{ st }}{% endif %}"
+      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ 'bg-slate-900 text-white' if active else 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}"
+    >
+      {{ st }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- PO List Table -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    {% if pos %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <th class="py-3 px-4">PO Number</th>
+            <th class="py-3 px-4">Date</th>
+            <th class="py-3 px-4">Vendor</th>
+            <th class="py-3 px-4">PO Total</th>
+            <th class="py-3 px-4">Math Check</th>
+            <th class="py-3 px-4">Creator</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm">
+          {% for po in pos %}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-medium text-slate-900">
+              <a href="/pos/{{ po.id }}" class="hover:underline font-mono">
+                {{ po.po_number or '(Unnumbered Draft #' ~ po.id ~ ')' }}
+              </a>
+              <div class="text-[11px] text-slate-400 font-normal mt-0.5">{{ po.extraction_method }}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">{{ po.po_date_display }}</td>
+            <td class="py-3 px-4 text-slate-700">{{ po.vendor_name or '—' }}</td>
+            <td class="py-3 px-4 font-mono text-slate-900 whitespace-nowrap">{{ po.document_total_display }}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              {% if po.totals_match %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700">Match ✓</span>
+              {% elif po.calculated_total == '0.00' %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800">Lines not checked</span>
+              {% else %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700">Mismatch ⚠</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-slate-600 font-mono text-xs">@{{ po.creator_username }}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              {% set badge = {
+                'DRAFT': 'bg-slate-100 text-slate-700',
+                'SUBMITTED': 'bg-amber-100 text-amber-900',
+                'APPROVED': 'bg-emerald-100 text-emerald-800',
+                'REJECTED': 'bg-red-100 text-red-800'
+              }.get(po.status, 'bg-slate-100 text-slate-700') %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ badge }}">
+                {{ po.status }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <a
+                href="/pos/{{ po.id }}"
+                class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Open
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-10 text-center text-slate-500 text-sm">
+      No Purchase Orders found for this view.
+      {% if user.is_creator %}Upload a PO PDF above to get started.{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

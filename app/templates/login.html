@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Sign In · PEP Brands PO Portal{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto mt-6">
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8">
+    <h1 class="text-xl font-bold text-slate-900">Sign in to PO Portal</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Upload Purchase Orders, verify totals, and track Finance approvals.
+    </p>
+
+    {% if error %}
+    <div class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/login" class="mt-6 space-y-4">
+      <div>
+        <label for="identifier" class="block text-sm font-medium text-slate-700">Username or Email</label>
+        <input
+          id="identifier"
+          name="identifier"
+          type="text"
+          required
+          value="{{ identifier }}"
+          placeholder="creator1 or approver1"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-700"
+        />
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          placeholder="••••••••••••"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-700"
+        />
+      </div>
+      <button
+        type="submit"
+        class="w-full py-2.5 px-4 rounded-lg bg-amber-900 hover:bg-amber-800 text-white font-medium text-sm transition"
+      >
+        Sign In
+      </button>
+    </form>
+  </div>
+
+  <div class="mt-6 bg-white rounded-xl border border-slate-200 p-5 text-xs text-slate-600">
+    <div class="font-semibold text-slate-800 mb-2">Role Directory (Test Accounts)</div>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-2 rounded bg-slate-50 border border-slate-100">
+        <div class="font-mono font-semibold text-slate-800">creator1</div>
+        <div>Creator (Ops Exec 1)</div>
+      </div>
+      <div class="p-2 rounded bg-slate-50 border border-slate-100">
+        <div class="font-mono font-semibold text-slate-800">creator2</div>
+        <div>Creator (Ops Exec 2)</div>
+      </div>
+      <div class="p-2 rounded bg-slate-50 border border-slate-100">
+        <div class="font-mono font-semibold text-slate-800">approver1</div>
+        <div>Approver (Finance Mgr)</div>
+      </div>
+      <div class="p-2 rounded bg-slate-50 border border-slate-100">
+        <div class="font-mono font-semibold text-slate-800">lead1</div>
+        <div>Creator + Approver</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
