@@ -86,7 +86,7 @@ FastAPI [POST /pos/{id}/approve OR /reject]
 
 ---
 
-## Core A — Auth & RBAC (25 marks)
+## Core A — Auth & RBAC 
 
 | Rule | Enforcement Location |
 |------|---------------------|
@@ -103,7 +103,7 @@ All rules enforced server-side — verified against direct API `curl` calls, not
 
 ---
 
-## Core B — Deployment & Storage (20 marks)
+## Core B — Deployment & Storage 
 
 - **Hosting:** Render free tier (auto-deploy from GitHub main)
 - **Database:** Supabase PostgreSQL — DB-level `UNIQUE` constraint on `po_number`
@@ -114,7 +114,7 @@ All rules enforced server-side — verified against direct API `curl` calls, not
 
 ---
 
-## Part 1 — PDF Reading & Checks (15 marks)
+## Part 1 — PDF Reading & Checks
 
 ### L1 — Header Extraction
 Extracts: `PO Number`, `PO Date`, `Vendor Name`, `PO Total` from digital text layer.  
