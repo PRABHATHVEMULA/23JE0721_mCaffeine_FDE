@@ -116,7 +116,10 @@
               </a>
               <div class="text-[11px] text-slate-400 font-normal mt-0.5">{{ po.extraction_method }}</div>
             </td>
-            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">{{ po.po_date_display }}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+              <div>{{ po.po_date_display }}</div>
+              <div class="text-[11px] text-slate-400 font-mono mt-0.5">{{ po.created_at_display }}</div>
+            </td>
             <td class="py-3 px-4 text-slate-700">{{ po.vendor_name or '—' }}</td>
             <td class="py-3 px-4 font-mono text-slate-900 whitespace-nowrap">{{ po.document_total_display }}</td>
             <td class="py-3 px-4 whitespace-nowrap">

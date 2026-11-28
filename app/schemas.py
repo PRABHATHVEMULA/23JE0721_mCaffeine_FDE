@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -51,12 +51,23 @@ class RejectRequest(BaseModel):
     reason: str = ""
 
 
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+
 def _fmt_iso_utc(dt: datetime | None) -> str | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _fmt_display_ist(dt: datetime | None) -> str:
+    if dt is None:
+        return "—"
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(IST_TZ).strftime("%d-%m-%Y %H:%M:%S")
 
 
 def serialize_user(user: User) -> dict[str, Any]:
@@ -94,6 +105,7 @@ def serialize_action(action: POAction) -> dict[str, Any]:
         "action": action.action,
         "remark": action.remark,
         "created_at": _fmt_iso_utc(action.created_at),
+        "created_at_display": _fmt_display_ist(action.created_at),
     }
 
 
@@ -120,7 +132,9 @@ def serialize_po(po: PurchaseOrder, include_details: bool = False) -> dict[str, 
         "has_pdf": bool(po.pdf_storage_key),
         "pdf_filename": po.pdf_original_filename,
         "created_at": _fmt_iso_utc(po.created_at),
+        "created_at_display": _fmt_display_ist(po.created_at),
         "updated_at": _fmt_iso_utc(po.updated_at),
+        "updated_at_display": _fmt_display_ist(po.updated_at),
     }
     if include_details:
         data["line_items"] = [serialize_line_item(item) for item in po.line_items]

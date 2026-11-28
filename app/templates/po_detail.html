@@ -23,6 +23,7 @@
       </div>
       <div class="text-xs text-slate-500 mt-1">
         Created by <span class="font-mono">@{{ po.creator_username }}</span>
+        · <span class="font-mono">{{ po.created_at_display }}</span>
         {% if po.approver_username %}
           · Decided by <span class="font-mono">@{{ po.approver_username }}</span>
         {% endif %}
@@ -73,6 +74,16 @@
   {% endif %}
 
   <!-- Server-side Checks Panel -->
+  {% if is_fresh_manual %}
+  <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 text-sm text-slate-700">
+    <div class="font-semibold text-slate-900">New Manual Purchase Order</div>
+    <div class="mt-0.5 text-xs text-slate-600">
+      Enter the PO details and line items below. Validation checks will run when you click
+      <span class="font-medium text-slate-800">Save Draft</span> or
+      <span class="font-medium text-slate-800">Submit for Approval</span>.
+    </div>
+  </div>
+  {% else %}
   <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
     <h2 class="text-sm font-semibold text-slate-800 mb-3">Server Validation Checks</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -94,6 +105,7 @@
       {% endfor %}
     </div>
   </div>
+  {% endif %}
 
   <!-- PO Header & Line Items Form -->
   <form id="po-form" method="post" action="/pos/{{ po.id }}/save" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
@@ -355,7 +367,7 @@
           <span class="text-slate-600 text-xs">— {{ act.remark }}</span>
           {% endif %}
         </div>
-        <span class="text-xs font-mono text-slate-500">{{ act.created_at }}</span>
+        <span class="text-xs font-mono text-slate-500">{{ act.created_at_display or act.created_at }}</span>
       </div>
       {% endfor %}
     </div>

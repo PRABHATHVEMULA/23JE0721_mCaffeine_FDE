@@ -264,6 +264,23 @@ def _render_po_detail(
     can_decide = user.is_approver and po.status == "SUBMITTED" and po.creator_id != user.id
     is_own_submitted = user.is_approver and po.status == "SUBMITTED" and po.creator_id == user.id
 
+    is_fresh_manual = (
+        po.extraction_method == "manual"
+        and po.status == "DRAFT"
+        and len(po.actions) <= 1
+        and override_form is None
+        and not banner_error
+        and not banner_success
+        and not po.po_number
+        and not po.po_date
+        and not po.vendor_name
+        and not po.document_total_paise
+        and not po.line_items
+    )
+
+    effective_field_errors = {} if is_fresh_manual else (field_errors if field_errors is not None else report.field_errors)
+    effective_line_errors = {} if is_fresh_manual else (line_errors if line_errors is not None else report.line_errors)
+
     return templates.TemplateResponse(
         request=request,
         name="po_detail.html",
@@ -273,8 +290,9 @@ def _render_po_detail(
             "can_edit": can_edit,
             "can_decide": can_decide,
             "is_own_submitted": is_own_submitted,
-            "field_errors": field_errors if field_errors is not None else report.field_errors,
-            "line_errors": line_errors if line_errors is not None else report.line_errors,
+            "is_fresh_manual": is_fresh_manual,
+            "field_errors": effective_field_errors,
+            "line_errors": effective_line_errors,
             "checks": checks if checks is not None else report.checks,
             "banner_error": banner_error,
             "banner_success": banner_success,
