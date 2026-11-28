@@ -339,7 +339,7 @@ def update_po_draft(
         po_date=parsed_date,
         vendor_name=payload.vendor_name,
         document_total_paise=doc_total_paise,
-        line_inputs=line_inputs,
+        line_items=line_inputs,
         exclude_po_id=po.id,
     )
     if "po_number" in report.field_errors and "already exists" in report.field_errors["po_number"]:
