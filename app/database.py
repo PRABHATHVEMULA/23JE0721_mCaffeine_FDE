@@ -44,10 +44,9 @@ def _normalize_database_url(raw_url: str) -> tuple[str, dict]:
         host in hostname for host in ("supabase.co", "supabase.com", "neon.tech")
     ):
         ctx = ssl.create_default_context()
-        if sslmode == "require":
-            # Managed poolers sometimes use certificates whose chain differs from system CA
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
+        # Supabase poolers use self-signed certs in their chain; skip verification
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
         connect_args["ssl_context"] = ctx
 
     return clean_url, connect_args
