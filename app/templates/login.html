@@ -2,70 +2,78 @@
 {% block title %}Sign In · PEP Brands PO Portal{% endblock %}
 {% block content %}
 <div class="max-w-md mx-auto mt-6">
-  <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8">
-    <h1 class="text-xl font-bold text-slate-900">Sign in to PO Portal</h1>
-    <p class="text-sm text-slate-600 mt-1">
-      Upload Purchase Orders, verify totals, and track Finance approvals.
-    </p>
-
-    {% if error %}
-    <div class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-      {{ error }}
+  <div class="bg-white rounded-2xl shadow-lg shadow-stone-200/70 border border-stone-200/90 overflow-hidden">
+    <div class="bg-gradient-to-r from-[#4A2511] via-[#6B3418] to-[#8B4A24] px-6 py-6 text-white">
+      <div class="text-xs uppercase tracking-widest text-amber-200/90 font-semibold">mCaffeine &amp; HYPHEN</div>
+      <h1 class="text-2xl font-bold mt-1 tracking-tight">Sign in to PO Portal</h1>
+      <p class="text-sm text-amber-100/90 mt-1">
+        Upload Purchase Orders, verify totals, and track Finance approvals.
+      </p>
     </div>
-    {% endif %}
 
-    <form method="post" action="/login" class="mt-6 space-y-4">
-      <div>
-        <label for="identifier" class="block text-sm font-medium text-slate-700">Username or Email</label>
-        <input
-          id="identifier"
-          name="identifier"
-          type="text"
-          required
-          value="{{ identifier }}"
-          placeholder="creator1 or approver1"
-          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-700"
-        />
+    <div class="p-6 sm:p-7">
+      {% if error %}
+      <div class="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+        {{ error }}
       </div>
-      <div>
-        <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          placeholder="••••••••••••"
-          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-700"
-        />
-      </div>
-      <button
-        type="submit"
-        class="w-full py-2.5 px-4 rounded-lg bg-amber-900 hover:bg-amber-800 text-white font-medium text-sm transition"
-      >
-        Sign In
-      </button>
-    </form>
+      {% endif %}
+
+      <form method="post" action="/login" class="space-y-4">
+        <div>
+          <label for="identifier" class="block text-xs font-semibold uppercase tracking-wide text-stone-600">Username or Email</label>
+          <input
+            id="identifier"
+            name="identifier"
+            type="text"
+            required
+            value="{{ identifier }}"
+            placeholder="creator1 or approver1"
+            class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800 transition"
+          />
+        </div>
+        <div>
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wide text-stone-600">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            placeholder="••••••••••••"
+            class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800 transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4A2511] to-[#7C3F1D] hover:from-[#3D1E0E] hover:to-[#693518] text-white font-semibold text-sm shadow-sm shadow-amber-950/20 transition cursor-pointer"
+        >
+          Sign In →
+        </button>
+      </form>
+    </div>
   </div>
 
-  <div class="mt-6 bg-white rounded-xl border border-slate-200 p-5 text-xs text-slate-600">
-    <div class="font-semibold text-slate-800 mb-2">Role Directory (Test Accounts)</div>
-    <div class="grid grid-cols-2 gap-2">
-      <div class="p-2 rounded bg-slate-50 border border-slate-100">
-        <div class="font-mono font-semibold text-slate-800">creator1</div>
-        <div>Creator (Ops Exec 1)</div>
-      </div>
-      <div class="p-2 rounded bg-slate-50 border border-slate-100">
-        <div class="font-mono font-semibold text-slate-800">creator2</div>
-        <div>Creator (Ops Exec 2)</div>
-      </div>
-      <div class="p-2 rounded bg-slate-50 border border-slate-100">
-        <div class="font-mono font-semibold text-slate-800">approver1</div>
-        <div>Approver (Finance Mgr)</div>
-      </div>
-      <div class="p-2 rounded bg-slate-50 border border-slate-100">
-        <div class="font-mono font-semibold text-slate-800">lead1</div>
-        <div>Creator + Approver</div>
-      </div>
+  <div class="mt-6 bg-white rounded-2xl border border-stone-200/90 p-5 text-xs text-stone-600 shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <span class="font-semibold text-stone-800">Role Directory (Test Accounts)</span>
+      <span class="text-[11px] text-stone-400">Click any role to autofill</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5">
+      <button type="button" onclick="document.getElementById('identifier').value='creator1';document.getElementById('password').focus();" class="text-left p-2.5 rounded-xl bg-stone-50 hover:bg-amber-50/70 border border-stone-200/70 hover:border-amber-300 transition">
+        <div class="font-mono font-semibold text-stone-900">creator1</div>
+        <div class="text-stone-500 mt-0.5">Creator (Ops Exec 1)</div>
+      </button>
+      <button type="button" onclick="document.getElementById('identifier').value='creator2';document.getElementById('password').focus();" class="text-left p-2.5 rounded-xl bg-stone-50 hover:bg-amber-50/70 border border-stone-200/70 hover:border-amber-300 transition">
+        <div class="font-mono font-semibold text-stone-900">creator2</div>
+        <div class="text-stone-500 mt-0.5">Creator (Ops Exec 2)</div>
+      </button>
+      <button type="button" onclick="document.getElementById('identifier').value='approver1';document.getElementById('password').focus();" class="text-left p-2.5 rounded-xl bg-stone-50 hover:bg-amber-50/70 border border-stone-200/70 hover:border-amber-300 transition">
+        <div class="font-mono font-semibold text-stone-900">approver1</div>
+        <div class="text-stone-500 mt-0.5">Approver (Finance Mgr)</div>
+      </button>
+      <button type="button" onclick="document.getElementById('identifier').value='lead1';document.getElementById('password').focus();" class="text-left p-2.5 rounded-xl bg-stone-50 hover:bg-amber-50/70 border border-stone-200/70 hover:border-amber-300 transition">
+        <div class="font-mono font-semibold text-stone-900">lead1</div>
+        <div class="text-stone-500 mt-0.5">Creator + Approver</div>
+      </button>
     </div>
   </div>
 </div>

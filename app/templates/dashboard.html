@@ -4,8 +4,8 @@
 <div class="space-y-6">
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">Purchase Orders</h1>
-      <p class="text-sm text-slate-600">
+      <h1 class="text-2xl font-bold text-stone-900 tracking-tight">Purchase Orders</h1>
+      <p class="text-sm text-stone-600 mt-0.5">
         {% if user.is_creator and user.is_approver %}
           Manage your own POs and review team POs awaiting approval.
         {% elif user.is_approver %}
@@ -16,15 +16,38 @@
       </p>
     </div>
     {% if user.is_approver and pending_count > 0 %}
-    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium">
-      <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-      {{ pending_count }} PO{{ 's' if pending_count != 1 else '' }} waiting for your decision
+    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-950 text-sm font-semibold shadow-xs">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-600 animate-pulse"></span>
+      {{ pending_count }} PO{{ 's' if pending_count != 1 else '' }} awaiting your decision
     </div>
     {% endif %}
   </div>
 
+  <!-- Summary KPI Strip -->
+  {% set draft_count = pos | selectattr("status", "equalto", "DRAFT") | list | length %}
+  {% set submitted_count = pos | selectattr("status", "equalto", "SUBMITTED") | list | length %}
+  {% set approved_count = pos | selectattr("status", "equalto", "APPROVED") | list | length %}
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+    <div class="bg-white rounded-2xl border border-stone-200/90 p-4 shadow-xs">
+      <div class="text-xs font-medium text-stone-500">Total Visible POs</div>
+      <div class="text-2xl font-bold text-stone-900 mt-1 font-mono">{{ pos | length }}</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-stone-200/90 p-4 shadow-xs">
+      <div class="text-xs font-medium text-stone-500">Drafts</div>
+      <div class="text-2xl font-bold text-stone-700 mt-1 font-mono">{{ draft_count }}</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-xs">
+      <div class="text-xs font-medium text-amber-800">Submitted</div>
+      <div class="text-2xl font-bold text-amber-900 mt-1 font-mono">{{ submitted_count }}</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-xs">
+      <div class="text-xs font-medium text-emerald-800">Approved</div>
+      <div class="text-2xl font-bold text-emerald-700 mt-1 font-mono">{{ approved_count }}</div>
+    </div>
+  </div>
+
   {% if error_message %}
-  <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 flex items-start justify-between gap-3">
+  <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 flex items-start justify-between gap-3">
     <div>
       <div class="font-semibold">Action blocked</div>
       <div class="mt-0.5">{{ error_message }}</div>
@@ -33,33 +56,36 @@
   {% endif %}
 
   {% if success_message %}
-  <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+  <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
     {{ success_message }}
   </div>
   {% endif %}
 
   {% if user.is_creator %}
-  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div class="bg-gradient-to-br from-white via-white to-amber-50/50 rounded-2xl border border-stone-200/90 p-6 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
       <div>
-        <h2 class="text-base font-semibold text-slate-900">Upload a Purchase Order PDF</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-900 bg-amber-100/70 px-2.5 py-0.5 rounded-full mb-2">
+          New Purchase Order
+        </div>
+        <h2 class="text-base font-bold text-stone-900">Upload a Purchase Order PDF</h2>
+        <p class="text-xs text-stone-600 mt-1 max-w-xl">
           Digital PDFs (max 5 MB) are parsed automatically for header fields, line items, math checks, and duplicates.
           Scans or garbled PDFs open an empty manual form.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <form method="post" action="/upload" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+        <form method="post" action="/upload" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2.5 bg-white p-2 rounded-xl border border-dashed border-stone-300">
           <input
             type="file"
             name="file"
             accept="application/pdf,.pdf"
             required
-            class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-900 hover:file:bg-amber-100"
+            class="text-xs text-stone-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-100/80 file:text-amber-950 hover:file:bg-amber-200/80 cursor-pointer"
           />
           <button
             type="submit"
-            class="px-4 py-2 rounded-lg bg-amber-900 hover:bg-amber-800 text-white text-sm font-medium transition"
+            class="px-4 py-2 rounded-lg bg-gradient-to-r from-[#4A2511] to-[#7C3F1D] hover:from-[#3D1E0E] hover:to-[#693518] text-white text-sm font-semibold shadow-xs transition"
           >
             Upload &amp; Extract
           </button>
@@ -67,7 +93,7 @@
         <form method="post" action="/pos/new">
           <button
             type="submit"
-            class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition"
+            class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 hover:border-stone-400 text-sm font-semibold transition shadow-xs"
           >
             + Manual PO
           </button>
@@ -83,7 +109,7 @@
     {% set active = (status_filter == st) %}
     <a
       href="{% if st == 'ALL' %}/{% else %}/?status_filter={{ st }}{% endif %}"
-      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ 'bg-slate-900 text-white' if active else 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}"
+      class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition {{ 'bg-[#4A2511] text-white shadow-xs' if active else 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100' }}"
     >
       {{ st }}
     </a>
@@ -91,7 +117,7 @@
   </div>
 
   <!-- PO List Table -->
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
     {% if pos %}
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
